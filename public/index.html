@@ -45,10 +45,10 @@
 
     <nav class="bg-asr-green1 border-b-4 border-asr-green3 sticky top-0 z-50 shadow-md">
         <div class="max-w-7xl mx-auto px-6 py-4 flex flex-col md:flex-row justify-between items-start md:items-center gap-3">
-            <div>
+            <div class="shrink-0">
                 <h1 class="text-xl font-bold text-white tracking-tight">ANALISAR RECIBOS DE NÓMINA</h1>
             </div>
-            <div id="infoPeriodo" class="hidden flex-wrap items-center gap-3 text-xs font-bold">
+            <div id="infoPeriodo" class="hidden flex-wrap items-center md:justify-end gap-2 text-xs font-bold">
                 <span class="bg-white/15 text-white px-3 py-1.5 rounded-md border border-white/20">
                     PERIODO: <span id="badge-periodo" class="text-asr-yellow">-</span>
                 </span>
@@ -64,17 +64,54 @@
 
     <div class="max-w-7xl mx-auto px-6 py-6 space-y-6">
         
-        <div class="shadcn-card md:flex-row justify-between items-center gap-4 border-l-8 border-l-asr-green1">
-            <div class="flex-1 w-full flex flex-col sm:flex-row gap-3">
-                <input type="file" id="archivoPdf" accept=".pdf" class="block w-full text-sm text-asr-grayDark file:mr-4 file:py-2.5 file:px-4 file:rounded-md file:border-0 file:text-sm file:font-bold file:bg-asr-pale file:text-asr-green1 hover:file:bg-asr-green3 cursor-pointer border border-gray-200 rounded-md">
-                <button onclick="procesarPDFMasivo()" class="bg-asr-green1 hover:bg-asr-green2 text-white font-bold py-2.5 px-6 rounded-md transition shadow-sm flex items-center justify-center whitespace-nowrap">
-                    <i class="fa-solid fa-bolt mr-2 text-asr-yellow"></i> Procesar Recibos
-                </button>
+        <div class="shadcn-card gap-3 border-l-8 border-l-asr-green1">
+            <div class="flex flex-col xl:flex-row xl:items-end justify-between gap-3">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3 flex-1 min-w-0">
+                    <div class="min-w-0">
+                        <span class="block text-[11px] font-bold uppercase tracking-wide text-asr-grayDark mb-1">
+                            PDF 1 · Nómina 1 / Producción
+                        </span>
+                        <div class="flex items-center gap-2 border border-gray-200 rounded-md p-1.5 bg-white">
+                            <label for="archivoPdf1" class="cursor-pointer bg-asr-pale hover:bg-asr-green3 text-asr-green1 text-xs font-bold py-1.5 px-3 rounded transition whitespace-nowrap shrink-0">
+                                <i class="fa-solid fa-file-pdf mr-1.5"></i>Seleccionar
+                            </label>
+                            <input type="file" id="archivoPdf1" accept=".pdf" class="hidden" onchange="manejarCambioArchivo(1)">
+                            <span id="nombrePdf1" class="text-xs text-asr-grayLight truncate flex-1" title="">Sin archivo seleccionado</span>
+                        </div>
+                    </div>
+                    <div class="min-w-0">
+                        <span class="block text-[11px] font-bold uppercase tracking-wide text-asr-grayDark mb-1">
+                            PDF 2 · Opcional (Nómina 2 / Cosecha)
+                        </span>
+                        <div class="flex items-center gap-2 border border-gray-200 rounded-md p-1.5 bg-white">
+                            <label for="archivoPdf2" class="cursor-pointer bg-asr-pale hover:bg-asr-green3 text-asr-green1 text-xs font-bold py-1.5 px-3 rounded transition whitespace-nowrap shrink-0">
+                                <i class="fa-solid fa-file-pdf mr-1.5"></i>Seleccionar
+                            </label>
+                            <input type="file" id="archivoPdf2" accept=".pdf" class="hidden" onchange="manejarCambioArchivo(2)">
+                            <span id="nombrePdf2" class="text-xs text-asr-grayLight truncate flex-1" title="">Sin archivo seleccionado</span>
+                            <button type="button" id="btnLimpiarPdf2" onclick="limpiarPdf2()" title="Quitar segundo archivo" aria-label="Quitar segundo archivo" class="hidden text-asr-grayLight hover:text-asr-orange hover:bg-orange-50 px-2 py-1 rounded text-xs font-bold transition shrink-0">
+                                <i class="fa-solid fa-xmark"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 shrink-0">
+                    <button type="button" id="btnProcesar" onclick="procesarPDFMasivo()" disabled class="bg-asr-green1 hover:bg-asr-green2 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-asr-green1 text-white font-bold py-2.5 px-5 rounded-md transition shadow-sm flex items-center justify-center whitespace-nowrap text-sm">
+                        <i class="fa-solid fa-bolt mr-2 text-asr-yellow"></i> Procesar Recibos
+                    </button>
+                    <button type="button" onclick="exportarCSV()" class="bg-white border-2 border-asr-green1 hover:bg-asr-green1 hover:text-white text-asr-green1 font-bold py-2 px-4 rounded-md transition shadow-sm flex items-center justify-center whitespace-nowrap text-sm">
+                        <i class="fa-solid fa-file-csv mr-2"></i> <span id="textoBotonCsv">Exportar CSV (Todos)</span>
+                    </button>
+                </div>
             </div>
-            <div class="w-full md:w-auto flex justify-end">
-                <button onclick="exportarCSV()" class="w-full md:w-auto bg-white border-2 border-asr-green1 hover:bg-asr-green1 hover:text-white text-asr-green1 font-bold py-2.5 px-5 rounded-md transition shadow-sm flex items-center justify-center">
-                    <i class="fa-solid fa-file-csv mr-2"></i> <span id="textoBotonCsv">Exportar CSV (Todos)</span>
-                </button>
+            <div id="contenedorProgreso" class="hidden w-full">
+                <div class="flex justify-between items-center text-xs font-bold text-asr-green1 mb-1">
+                    <span id="textoProgreso">Preparando archivos...</span>
+                    <span id="porcentajeProgreso">0%</span>
+                </div>
+                <div class="w-full bg-gray-200 rounded-full h-2 overflow-hidden">
+                    <div id="barraProgreso" class="bg-asr-green1 h-2 rounded-full transition-all duration-150" style="width: 0%"></div>
+                </div>
             </div>
         </div>
 
@@ -186,7 +223,7 @@
                         <tr>
                             <td colspan="6" class="px-6 py-12 text-center text-asr-grayLight font-medium">
                                 <i class="fa-solid fa-folder-open text-5xl mb-3 block opacity-50 text-asr-green2"></i>
-                                Sube el archivo PDF de recibos de nomina para comenzar el analisis
+                                Carga 1 o 2 archivos PDF de recibos de nómina para comenzar el análisis
                             </td>
                         </tr>
                     </tbody>
@@ -206,253 +243,388 @@
         let conceptosChart = null;
 
         function formatearMoneda(num) {
-            return Number(num || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            return Number(Number(num || 0).toFixed(2)).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
         }
 
-        async function extraerDatosPDFNavegador(file) {
-            const arrayBuffer = await file.arrayBuffer();
-            const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
-            const resultados = [];
-            const catalogoPercepciones = {};
+        function obtenerArchivosSeleccionados() {
+            const archivos = [];
+            const input1 = document.getElementById('archivoPdf1');
+            const input2 = document.getElementById('archivoPdf2');
+            if (input1 && input1.files && input1.files.length > 0) archivos.push(input1.files[0]);
+            if (input2 && input2.files && input2.files.length > 0) archivos.push(input2.files[0]);
+            return archivos;
+        }
 
-            for (let pageNum = 1; pageNum <= pdf.numPages; pageNum++) {
-                const page = await pdf.getPage(pageNum);
-                const viewport = page.getViewport({ scale: 1.0 });
-                const textContent = await page.getTextContent();
+        function actualizarEstadoBotonProcesar() {
+            const btn = document.getElementById('btnProcesar');
+            if (!btn) return;
+            btn.disabled = obtenerArchivosSeleccionados().length === 0;
+        }
 
-                const words = [];
-                textContent.items.forEach(item => {
-                    const str = (item.str || "").trim();
-                    if (!str) return;
-                    const x = item.transform[4];
-                    const yTop = viewport.height - item.transform[5];
-                    words.push({ x, y: yTop, text: str });
-                });
+        function manejarCambioArchivo(numero) {
+            const input = document.getElementById(`archivoPdf${numero}`);
+            const etiquetaNombre = document.getElementById(`nombrePdf${numero}`);
+            const archivo = (input && input.files && input.files.length > 0) ? input.files[0] : null;
 
-                if (words.length === 0) continue;
+            if (archivo) {
+                etiquetaNombre.textContent = archivo.name;
+                etiquetaNombre.title = archivo.name;
+                etiquetaNombre.classList.remove('text-asr-grayLight');
+                etiquetaNombre.classList.add('text-asr-black', 'font-semibold');
+            } else {
+                etiquetaNombre.textContent = 'Sin archivo seleccionado';
+                etiquetaNombre.title = '';
+                etiquetaNombre.classList.remove('text-asr-black', 'font-semibold');
+                etiquetaNombre.classList.add('text-asr-grayLight');
+            }
 
-                words.sort((a, b) => (a.y - b.y) || (a.x - b.x));
-
-                const lineasVisuales = [];
-                let lineaActual = [];
-                let yActual = null;
-
-                for (const w of words) {
-                    if (yActual === null) yActual = w.y;
-                    if (Math.abs(w.y - yActual) <= 3.5) {
-                        lineaActual.push(w);
-                    } else {
-                        lineaActual.sort((a, b) => a.x - b.x);
-                        lineasVisuales.push(lineaActual.map(item => item.text).join(" "));
-                        lineaActual = [w];
-                        yActual = w.y;
-                    }
+            if (numero === 2) {
+                const btnLimpiar = document.getElementById('btnLimpiarPdf2');
+                if (btnLimpiar) {
+                    btnLimpiar.classList.toggle('hidden', !archivo);
                 }
-                if (lineaActual.length > 0) {
+            }
+
+            actualizarEstadoBotonProcesar();
+        }
+
+        function limpiarPdf2() {
+            const input2 = document.getElementById('archivoPdf2');
+            if (input2) {
+                input2.value = '';
+            }
+            manejarCambioArchivo(2);
+        }
+
+        function mostrarProgreso(actual, total, indiceArchivo, totalArchivos) {
+            const contenedor = document.getElementById('contenedorProgreso');
+            const texto = document.getElementById('textoProgreso');
+            const porcentajeEl = document.getElementById('porcentajeProgreso');
+            const barra = document.getElementById('barraProgreso');
+
+            contenedor.classList.remove('hidden');
+            const porcentaje = total > 0 ? Math.min(100, Math.round((actual / total) * 100)) : 0;
+            const prefijoArchivo = totalArchivos > 1 ? `Archivo ${indiceArchivo} de ${totalArchivos} - ` : '';
+            texto.textContent = total > 0
+                ? `${prefijoArchivo}Procesando página ${actual} de ${total}`
+                : 'Leyendo estructura de los archivos PDF...';
+            porcentajeEl.textContent = `${porcentaje}%`;
+            barra.style.width = `${porcentaje}%`;
+        }
+
+        function ocultarProgreso() {
+            const contenedor = document.getElementById('contenedorProgreso');
+            const barra = document.getElementById('barraProgreso');
+            const porcentajeEl = document.getElementById('porcentajeProgreso');
+            contenedor.classList.add('hidden');
+            barra.style.width = '0%';
+            porcentajeEl.textContent = '0%';
+        }
+
+        async function extraerReciboDePagina(page, catalogoPercepciones) {
+            const viewport = page.getViewport({ scale: 1.0 });
+            const textContent = await page.getTextContent();
+
+            const words = [];
+            textContent.items.forEach(item => {
+                const str = (item.str || "").trim();
+                if (!str) return;
+                const x = item.transform[4];
+                const yTop = viewport.height - item.transform[5];
+                words.push({ x, y: yTop, text: str });
+            });
+
+            if (words.length === 0) return null;
+
+            words.sort((a, b) => (a.y - b.y) || (a.x - b.x));
+
+            const lineasVisuales = [];
+            let lineaActual = [];
+            let yActual = null;
+
+            for (const w of words) {
+                if (yActual === null) yActual = w.y;
+                if (Math.abs(w.y - yActual) <= 3.5) {
+                    lineaActual.push(w);
+                } else {
                     lineaActual.sort((a, b) => a.x - b.x);
                     lineasVisuales.push(lineaActual.map(item => item.text).join(" "));
+                    lineaActual = [w];
+                    yActual = w.y;
+                }
+            }
+            if (lineaActual.length > 0) {
+                lineaActual.sort((a, b) => a.x - b.x);
+                lineasVisuales.push(lineaActual.map(item => item.text).join(" "));
+            }
+
+            const textoPagina = lineasVisuales.join("\n");
+            const bloquesPagina = textoPagina.split(/No\.\s*Trab\.?:/i);
+            if (bloquesPagina.length < 2) return null;
+
+            const textoOriginal = "No.Trab.:" + bloquesPagina[1];
+
+            const noTrabMatch = textoOriginal.match(/No\.Trab\.:\s*([A-Z0-9]+)/i);
+            if (!noTrabMatch) return null;
+            const noTrab = noTrabMatch[1].trim();
+
+            const nombreMatch = textoOriginal.match(/Nombre:\s*(.+?)(?=\s+D[ií]as|\s+N\.S\.S|\s+R\.F\.C|\n|$)/i);
+            const nombre = nombreMatch ? nombreMatch[1].trim() : "Desconocido";
+
+            const deptoMatch = textoOriginal.match(/Depto\.?:\s*(.+?)(?=\s+Per[ií]odo|\s+Fecha|\s+Faltas|\s+Puesto|\n|$)/i);
+            const depto = deptoMatch ? deptoMatch[1].trim() : "General";
+
+            const puestoMatch = textoOriginal.match(/Puesto:\s*(.+?)(?=\s+Fecha\s*Pa[gq]o|\s+Per[ií]odo|\s+C\.U\.R\.P|\n|$)/i);
+            const puesto = puestoMatch ? puestoMatch[1].trim() : "Sin Puesto";
+
+            const diasMatch = textoOriginal.match(/D[ií]as\s+Trabajados:\s*(\d+(?:\.\d+)?)/i);
+            const diasTrab = diasMatch ? String(parseFloat(diasMatch[1])) : "0";
+
+            const faltasMatch = textoOriginal.match(/Faltas:\s*(\d+(?:\.\d+)?)/i);
+            const faltas = faltasMatch ? String(parseFloat(faltasMatch[1])) : "0";
+
+            const periodoMatch = textoOriginal.match(/Per[ií]odo:?\s+(\d+)/i);
+            const periodo = periodoMatch ? periodoMatch[1].trim() : "-";
+
+            const fechaPagoMatch = textoOriginal.match(/Fecha\s*Pa[gq]o:\s*(\d{2}\/\d{2}\/\d{4})/i);
+            const fechaPago = fechaPagoMatch ? fechaPagoMatch[1].trim() : "-";
+
+            const delMatch = textoOriginal.match(/Per[ií]odo\s+Del:\s*(\d{2}\/\d{2}\/\d{4})/i);
+            const alMatch = textoOriginal.match(/\bAl:\s*(\d{2}\/\d{2}\/\d{4})/i);
+            const rangoPeriodo = (delMatch && alMatch) ? `${delMatch[1]} al ${alMatch[1]}` : "-";
+
+            const brutoMatch = textoOriginal.match(/Total\s+Percepciones\s+([\d,]+\.\d{2})/i);
+            const brutoFinal = brutoMatch ? brutoMatch[1] : "0.00";
+
+            const dedMatch = textoOriginal.match(/Total\s+Deducciones\s+([\d,]+\.\d{2})/i);
+            const dedFinal = dedMatch ? dedMatch[1] : "0.00";
+
+            const netoMatch = textoOriginal.match(/Neto\s+Pagado\s+([\d,]+\.\d{2})/i);
+            const netoFinal = netoMatch ? netoMatch[1] : "0.00";
+
+            const percepcionesPorCodigo = {};
+            let horasDobles = "0";
+            let horasTriples = "0";
+            let montoDobles = "0.00";
+            let montoTriples = "0.00";
+
+            for (const linea of textoOriginal.split("\n")) {
+                const lineaLimpia = linea.trim();
+                const parteIzq = lineaLimpia.split(/\b2\d{3}\s+[A-ZÑÁÉÍÓÚÜ]/i)[0].trim();
+
+                const matchPerc = parteIzq.match(/^(1\d{3})\s+(.+?)\s+(?:([\d,]+(?:\.\d{1,2})?)\s+)?([\d,]+\.\d{2})$/i);
+                if (matchPerc) {
+                    const codigo = matchPerc[1];
+                    const concepto = matchPerc[2].replace(/\s+/g, ' ').trim().toUpperCase();
+                    const cantidadStr = matchPerc[3];
+                    const montoStr = matchPerc[4];
+
+                    const montoVal = parseFloat(montoStr.replace(/,/g, ''));
+                    const etiqueta = `${codigo} ${concepto}`;
+                    if (!catalogoPercepciones[codigo]) {
+                        catalogoPercepciones[codigo] = etiqueta;
+                    }
+                    percepcionesPorCodigo[codigo] = formatearMoneda(montoVal);
+
+                    if (concepto.includes("HORAS EXTRA") && concepto.includes("DOBLE")) {
+                        montoDobles = formatearMoneda(montoVal);
+                        if (cantidadStr) {
+                            horasDobles = String(parseFloat(cantidadStr.replace(/,/g, '')));
+                        }
+                    } else if (concepto.includes("HORAS EXTRA") && concepto.includes("TRIPLE")) {
+                        montoTriples = formatearMoneda(montoVal);
+                        if (cantidadStr) {
+                            horasTriples = String(parseFloat(cantidadStr.replace(/,/g, '')));
+                        }
+                    }
+                }
+            }
+
+            if (horasDobles === "0") {
+                const doblesMatch = textoOriginal.match(/HORAS EXTRA(?:S)? DOBLES\s+([\d,]+(?:\.\d{1,2})?)\s+([\d,]+\.\d{2})/i);
+                if (doblesMatch) {
+                    horasDobles = String(parseFloat(doblesMatch[1].replace(/,/g, '')));
+                    montoDobles = formatearMoneda(parseFloat(doblesMatch[2].replace(/,/g, '')));
+                }
+            }
+
+            if (horasTriples === "0") {
+                const triplesMatch = textoOriginal.match(/HORAS EXTRA(?:S)? TRIPLES\s+([\d,]+(?:\.\d{1,2})?)\s+([\d,]+\.\d{2})/i);
+                if (triplesMatch) {
+                    horasTriples = String(parseFloat(triplesMatch[1].replace(/,/g, '')));
+                    montoTriples = formatearMoneda(parseFloat(triplesMatch[2].replace(/,/g, '')));
+                }
+            }
+
+            return {
+                noTrab,
+                nombre,
+                depto,
+                puesto,
+                diasTrab,
+                faltas,
+                periodo,
+                fechaPago,
+                rangoPeriodo,
+                horasDobles,
+                montoDobles,
+                horasTriples,
+                montoTriples,
+                bruto: brutoFinal,
+                deducciones: dedFinal,
+                neto: netoFinal,
+                percepcionesPorCodigo
+            };
+        }
+
+        async function extraerDatosPDFsNavegador(archivos, onProgreso) {
+            const documentos = [];
+            let totalPaginas = 0;
+
+            try {
+                for (const file of archivos) {
+                    const arrayBuffer = await file.arrayBuffer();
+                    const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+                    documentos.push(pdf);
+                    totalPaginas += pdf.numPages;
                 }
 
-                const textoPagina = lineasVisuales.join("\n");
-                const bloquesPagina = textoPagina.split(/No\.\s*Trab\.?:/i);
-                if (bloquesPagina.length < 2) continue;
+                const resultados = [];
+                const catalogoPercepciones = {};
+                let paginasProcesadas = 0;
 
-                const textoOriginal = "No.Trab.:" + bloquesPagina[1];
-
-                const noTrabMatch = textoOriginal.match(/No\.Trab\.:\s*([A-Z0-9]+)/i);
-                if (!noTrabMatch) continue;
-                const noTrab = noTrabMatch[1].trim();
-
-                const nombreMatch = textoOriginal.match(/Nombre:\s*(.+?)(?=\s+D[ií]as|\s+N\.S\.S|\s+R\.F\.C|\n|$)/i);
-                const nombre = nombreMatch ? nombreMatch[1].trim() : "Desconocido";
-
-                const deptoMatch = textoOriginal.match(/Depto\.?:\s*(.+?)(?=\s+Per[ií]odo|\s+Fecha|\s+Faltas|\s+Puesto|\n|$)/i);
-                const depto = deptoMatch ? deptoMatch[1].trim() : "General";
-
-                const puestoMatch = textoOriginal.match(/Puesto:\s*(.+?)(?=\s+Fecha\s*Pa[gq]o|\s+Per[ií]odo|\s+C\.U\.R\.P|\n|$)/i);
-                const puesto = puestoMatch ? puestoMatch[1].trim() : "Sin Puesto";
-
-                const diasMatch = textoOriginal.match(/D[ií]as\s+Trabajados:\s*(\d+(?:\.\d+)?)/i);
-                const diasTrab = diasMatch ? String(parseFloat(diasMatch[1])) : "0";
-
-                const faltasMatch = textoOriginal.match(/Faltas:\s*(\d+(?:\.\d+)?)/i);
-                const faltas = faltasMatch ? String(parseFloat(faltasMatch[1])) : "0";
-
-                const periodoMatch = textoOriginal.match(/Per[ií]odo:?\s+(\d+)/i);
-                const periodo = periodoMatch ? periodoMatch[1].trim() : "-";
-
-                const fechaPagoMatch = textoOriginal.match(/Fecha\s*Pa[gq]o:\s*(\d{2}\/\d{2}\/\d{4})/i);
-                const fechaPago = fechaPagoMatch ? fechaPagoMatch[1].trim() : "-";
-
-                const delMatch = textoOriginal.match(/Per[ií]odo\s+Del:\s*(\d{2}\/\d{2}\/\d{4})/i);
-                const alMatch = textoOriginal.match(/\bAl:\s*(\d{2}\/\d{2}\/\d{4})/i);
-                const rangoPeriodo = (delMatch && alMatch) ? `${delMatch[1]} al ${alMatch[1]}` : "-";
-
-                const brutoMatch = textoOriginal.match(/Total\s+Percepciones\s+([\d,]+\.\d{2})/i);
-                const brutoFinal = brutoMatch ? brutoMatch[1] : "0.00";
-
-                const dedMatch = textoOriginal.match(/Total\s+Deducciones\s+([\d,]+\.\d{2})/i);
-                const dedFinal = dedMatch ? dedMatch[1] : "0.00";
-
-                const netoMatch = textoOriginal.match(/Neto\s+Pagado\s+([\d,]+\.\d{2})/i);
-                const netoFinal = netoMatch ? netoMatch[1] : "0.00";
-
-                const percepcionesEmp = {};
-                let horasDobles = "0";
-                let horasTriples = "0";
-                let montoDobles = "0.00";
-                let montoTriples = "0.00";
-
-                for (const linea of textoOriginal.split("\n")) {
-                    const lineaLimpia = linea.trim();
-                    const parteIzq = lineaLimpia.split(/\b2\d{3}\s+[A-ZÑÁÉÍÓÚÜ]/i)[0].trim();
-
-                    const matchPerc = parteIzq.match(/^(1\d{3})\s+(.+?)\s+(?:([\d,]+(?:\.\d{1,2})?)\s+)?([\d,]+\.\d{2})$/i);
-                    if (matchPerc) {
-                        const codigo = matchPerc[1];
-                        const concepto = matchPerc[2].replace(/\s+/g, ' ').trim().toUpperCase();
-                        const cantidadStr = matchPerc[3];
-                        const montoStr = matchPerc[4];
-
-                        const montoVal = parseFloat(montoStr.replace(/,/g, ''));
-                        const etiqueta = `${codigo} ${concepto}`;
-                        catalogoPercepciones[codigo] = etiqueta;
-                        percepcionesEmp[etiqueta] = formatearMoneda(montoVal);
-
-                        if (concepto.includes("HORAS EXTRA") && concepto.includes("DOBLE")) {
-                            montoDobles = formatearMoneda(montoVal);
-                            if (cantidadStr) {
-                                horasDobles = String(parseFloat(cantidadStr.replace(/,/g, '')));
-                            }
-                        } else if (concepto.includes("HORAS EXTRA") && concepto.includes("TRIPLE")) {
-                            montoTriples = formatearMoneda(montoVal);
-                            if (cantidadStr) {
-                                horasTriples = String(parseFloat(cantidadStr.replace(/,/g, '')));
-                            }
+                for (let idx = 0; idx < documentos.length; idx++) {
+                    const pdf = documentos[idx];
+                    for (let pageNum = 1; pageNum <= pdf.numPages; pageNum++) {
+                        paginasProcesadas++;
+                        if (onProgreso) {
+                            onProgreso(paginasProcesadas, totalPaginas, idx + 1, documentos.length);
+                        }
+                        const page = await pdf.getPage(pageNum);
+                        const registro = await extraerReciboDePagina(page, catalogoPercepciones);
+                        if (registro) {
+                            resultados.push(registro);
                         }
                     }
                 }
 
-                if (horasDobles === "0") {
-                    const doblesMatch = textoOriginal.match(/HORAS EXTRA(?:S)? DOBLES\s+([\d,]+(?:\.\d{1,2})?)\s+([\d,]+\.\d{2})/i);
-                    if (doblesMatch) {
-                        horasDobles = String(parseFloat(doblesMatch[1].replace(/,/g, '')));
-                        montoDobles = formatearMoneda(parseFloat(doblesMatch[2].replace(/,/g, '')));
+                const codigosOrdenados = Object.keys(catalogoPercepciones).sort();
+                const colsPercepciones = codigosOrdenados.map(c => catalogoPercepciones[c]);
+
+                for (const emp of resultados) {
+                    const mapaCompleto = {};
+                    for (const codigo of codigosOrdenados) {
+                        const col = catalogoPercepciones[codigo];
+                        mapaCompleto[col] = emp.percepcionesPorCodigo[codigo] || "0.00";
                     }
+                    emp.percepciones = mapaCompleto;
+                    delete emp.percepcionesPorCodigo;
+                    emp.columnasPercepciones = colsPercepciones;
                 }
 
-                if (horasTriples === "0") {
-                    const triplesMatch = textoOriginal.match(/HORAS EXTRA(?:S)? TRIPLES\s+([\d,]+(?:\.\d{1,2})?)\s+([\d,]+\.\d{2})/i);
-                    if (triplesMatch) {
-                        horasTriples = String(parseFloat(triplesMatch[1].replace(/,/g, '')));
-                        montoTriples = formatearMoneda(parseFloat(triplesMatch[2].replace(/,/g, '')));
-                    }
+                return {
+                    registros: resultados,
+                    columnasPercepciones: colsPercepciones
+                };
+            } finally {
+                for (const pdf of documentos) {
+                    try {
+                        await pdf.destroy();
+                    } catch (e) {}
                 }
-
-                resultados.push({
-                    noTrab,
-                    nombre,
-                    depto,
-                    puesto,
-                    diasTrab,
-                    faltas,
-                    periodo,
-                    fechaPago,
-                    rangoPeriodo,
-                    horasDobles,
-                    montoDobles,
-                    horasTriples,
-                    montoTriples,
-                    bruto: brutoFinal,
-                    deducciones: dedFinal,
-                    neto: netoFinal,
-                    percepciones: percepcionesEmp
-                });
             }
-
-            const codigosOrdenados = Object.keys(catalogoPercepciones).sort();
-            const colsPercepciones = codigosOrdenados.map(c => catalogoPercepciones[c]);
-
-            for (const emp of resultados) {
-                const mapaCompleto = {};
-                for (const col of colsPercepciones) {
-                    mapaCompleto[col] = emp.percepciones[col] || "0.00";
-                }
-                emp.percepciones = mapaCompleto;
-                emp.columnasPercepciones = colsPercepciones;
-            }
-
-            return resultados;
         }
 
         async function procesarPDFMasivo() {
-            const archivoInput = document.getElementById('archivoPdf');
-            if (archivoInput.files.length === 0) return;
+            const archivos = obtenerArchivosSeleccionados();
+            if (archivos.length === 0) return;
 
-            const file = archivoInput.files[0];
-            document.getElementById('cuerpoTabla').innerHTML = `<tr><td colspan='12' class='px-6 py-10 text-center text-asr-green1 font-bold text-lg'><i class='fa-solid fa-spinner fa-spin mr-2'></i> Procesando recibos de nomina...</td></tr>`;
+            const btnProcesar = document.getElementById('btnProcesar');
+            btnProcesar.disabled = true;
+            mostrarProgreso(0, 0, 1, archivos.length);
+            document.getElementById('cuerpoTabla').innerHTML = `<tr><td colspan='12' class='px-6 py-10 text-center text-asr-green1 font-bold text-lg'><i class='fa-solid fa-spinner fa-spin mr-2'></i> Procesando recibos de nómina...</td></tr>`;
 
             try {
-                datosGlobales = await extraerDatosPDFNavegador(file);
-                columnasPercepciones = datosGlobales.length > 0 && datosGlobales[0].columnasPercepciones ? datosGlobales[0].columnasPercepciones : [];
+                const { registros, columnasPercepciones: colsUnificadas } = await extraerDatosPDFsNavegador(archivos, mostrarProgreso);
+                columnasPercepciones = colsUnificadas;
                 columnasCompensacion = columnasPercepciones.filter(col => col.toUpperCase().includes("COMPENS"));
-                
-                datosGlobales = datosGlobales.map(e => {
+
+                datosGlobales = registros.map(e => {
                     const valoresPerc = {};
                     let sumaCompensacion = 0;
 
                     columnasPercepciones.forEach(col => {
                         const montoStr = (e.percepciones && e.percepciones[col]) ? e.percepciones[col] : "0.00";
-                        const valNum = parseFloat(montoStr.replace(/,/g, '')) || 0;
+                        const valNum = Number((parseFloat(montoStr.replace(/,/g, '')) || 0).toFixed(2));
                         valoresPerc[col] = valNum;
                         if (col.toUpperCase().includes("COMPENS")) {
-                            sumaCompensacion += valNum;
+                            sumaCompensacion = Number((sumaCompensacion + valNum).toFixed(2));
                         }
                     });
 
-                    const vDobles = parseFloat(e.horasDobles) || 0;
-                    const vTriples = parseFloat(e.horasTriples) || 0;
-                    const mDobles = parseFloat((e.montoDobles || "0").replace(/,/g, '')) || 0;
-                    const mTriples = parseFloat((e.montoTriples || "0").replace(/,/g, '')) || 0;
+                    const vDobles = Number((parseFloat(e.horasDobles) || 0).toFixed(2));
+                    const vTriples = Number((parseFloat(e.horasTriples) || 0).toFixed(2));
+                    const mDobles = Number((parseFloat((e.montoDobles || "0").replace(/,/g, '')) || 0).toFixed(2));
+                    const mTriples = Number((parseFloat((e.montoTriples || "0").replace(/,/g, '')) || 0).toFixed(2));
 
                     return {
                         ...e,
-                        valorDias: parseFloat(e.diasTrab) || 0,
-                        valorFaltas: parseFloat(e.faltas) || 0,
+                        valorDias: Number((parseFloat(e.diasTrab) || 0).toFixed(2)),
+                        valorFaltas: Number((parseFloat(e.faltas) || 0).toFixed(2)),
                         valorDobles: vDobles,
                         valorTriples: vTriples,
                         valorTotalHrsExtra: Number((vDobles + vTriples).toFixed(2)),
                         valorMontoDobles: mDobles,
                         valorMontoTriples: mTriples,
                         valorMontoExtraTotal: Number((mDobles + mTriples).toFixed(2)),
-                        valorBruto: parseFloat((e.bruto || "0").replace(/,/g, '')) || 0,
-                        valorDeducciones: parseFloat((e.deducciones || "0").replace(/,/g, '')) || 0,
-                        valorNeto: parseFloat((e.neto || "0").replace(/,/g, '')) || 0,
+                        valorBruto: Number((parseFloat((e.bruto || "0").replace(/,/g, '')) || 0).toFixed(2)),
+                        valorDeducciones: Number((parseFloat((e.deducciones || "0").replace(/,/g, '')) || 0).toFixed(2)),
+                        valorNeto: Number((parseFloat((e.neto || "0").replace(/,/g, '')) || 0).toFixed(2)),
                         valorCompensacion: Number(sumaCompensacion.toFixed(2)),
                         valoresPerc: valoresPerc
                     };
                 });
 
-                datosGlobales.sort((a, b) => a.noTrab.localeCompare(b.noTrab, undefined, {numeric: true}));
-                
+                datosGlobales.sort((a, b) => a.noTrab.localeCompare(b.noTrab, undefined, { numeric: true }));
+
                 actualizarMetadatosYCatalagos();
-                document.getElementById('seccion-graficas').style.display = 'grid'; 
-                aplicarFiltros(); 
+                document.getElementById('seccion-graficas').style.display = datosGlobales.length > 0 ? 'grid' : 'none';
+                aplicarFiltros();
 
             } catch (error) {
                 console.error(error);
-                document.getElementById('cuerpoTabla').innerHTML = `<tr><td colspan='6' class='px-6 py-8 text-center text-asr-orange font-bold'><i class='fa-solid fa-triangle-exclamation mr-1'></i> Error al procesar el archivo PDF.</td></tr>`;
+                document.getElementById('cuerpoTabla').innerHTML = `<tr><td colspan='6' class='px-6 py-8 text-center text-asr-orange font-bold'><i class='fa-solid fa-triangle-exclamation mr-1'></i> Error al procesar los archivos PDF.</td></tr>`;
+            } finally {
+                ocultarProgreso();
+                actualizarEstadoBotonProcesar();
             }
         }
 
+        function combinarMetadato(valores) {
+            const unicos = [];
+            for (const v of valores) {
+                const limpio = (v || "").trim();
+                if (limpio && limpio !== "-" && !unicos.includes(limpio)) {
+                    unicos.push(limpio);
+                }
+            }
+            return unicos.length > 0 ? unicos.join(" | ") : "-";
+        }
+
         function actualizarMetadatosYCatalagos() {
+            const infoPeriodo = document.getElementById('infoPeriodo');
             if (datosGlobales.length > 0) {
-                const ref = datosGlobales[0];
-                document.getElementById('badge-periodo').innerText = ref.periodo || "-";
-                document.getElementById('badge-rango').innerText = ref.rangoPeriodo || "-";
-                document.getElementById('badge-fecha').innerText = ref.fechaPago || "-";
-                document.getElementById('infoPeriodo').classList.remove('hidden');
-                document.getElementById('infoPeriodo').classList.add('flex');
+                document.getElementById('badge-periodo').innerText = combinarMetadato(datosGlobales.map(e => e.periodo));
+                document.getElementById('badge-rango').innerText = combinarMetadato(datosGlobales.map(e => e.rangoPeriodo));
+                document.getElementById('badge-fecha').innerText = combinarMetadato(datosGlobales.map(e => e.fechaPago));
+                infoPeriodo.classList.remove('hidden');
+                infoPeriodo.classList.add('flex');
+            } else {
+                document.getElementById('badge-periodo').innerText = "-";
+                document.getElementById('badge-rango').innerText = "-";
+                document.getElementById('badge-fecha').innerText = "-";
+                infoPeriodo.classList.add('hidden');
+                infoPeriodo.classList.remove('flex');
             }
 
             const deptos = [...new Set(datosGlobales.map(e => e.depto).filter(Boolean))].sort();
@@ -610,7 +782,7 @@
                         <td class="px-4 py-3 text-right font-semibold ${e.valorMontoDobles > 0 ? 'text-asr-green1' : 'text-asr-grayLight'}">$${e.montoDobles}</td>
                         <td class="px-4 py-3 text-center font-bold ${e.valorTriples > 0 ? 'text-asr-orange bg-orange-50' : 'text-asr-grayLight'}">${e.horasTriples}</td>
                         <td class="px-4 py-3 text-right font-semibold ${e.valorMontoTriples > 0 ? 'text-asr-orange' : 'text-asr-grayLight'}">$${e.montoTriples}</td>
-                        <td class="px-4 py-3 text-center font-bold text-asr-black bg-gray-50">${e.valorTotalHrsExtra}</td>
+                        <td class="px-4 py-3 text-center font-bold text-asr-black bg-gray-50">${formatearMoneda(e.valorTotalHrsExtra)}</td>
                         <td class="px-4 py-3 text-right font-bold text-asr-orange bg-orange-50/40">$${fmtMontoTotalExtra}</td>
                         <td class="px-4 py-3 text-right font-bold text-asr-green1">$${e.neto}</td>
                     </tr>`;
@@ -734,24 +906,24 @@
             const setPuestos = new Set();
 
             datosEnPantalla.forEach(e => {
-                totalHrs += e.valorTotalHrsExtra;
-                totalMontoExtra += e.valorMontoExtraTotal;
-                totalBruto += e.valorBruto;
-                totalDeducciones += e.valorDeducciones;
-                totalNeto += e.valorNeto;
-                totalCompensaciones += e.valorCompensacion;
+                totalHrs = Number((totalHrs + e.valorTotalHrsExtra).toFixed(2));
+                totalMontoExtra = Number((totalMontoExtra + e.valorMontoExtraTotal).toFixed(2));
+                totalBruto = Number((totalBruto + e.valorBruto).toFixed(2));
+                totalDeducciones = Number((totalDeducciones + e.valorDeducciones).toFixed(2));
+                totalNeto = Number((totalNeto + e.valorNeto).toFixed(2));
+                totalCompensaciones = Number((totalCompensaciones + e.valorCompensacion).toFixed(2));
                 if (e.valorTotalHrsExtra > 0) empConExtra++;
                 if (e.valorCompensacion > 0) empConComp++;
                 if (e.puesto) setPuestos.add(e.puesto);
             });
 
             const n = datosEnPantalla.length;
-            const porcentaje = n > 0 ? ((empConExtra / n) * 100).toFixed(1) : 0;
-            const promedioNeto = n > 0 ? (totalNeto / n) : 0;
+            const porcentaje = n > 0 ? Number(((empConExtra / n) * 100).toFixed(1)).toFixed(1) : "0.0";
+            const promedioNeto = n > 0 ? Number((totalNeto / n).toFixed(2)) : 0;
 
             document.getElementById('kpi-empleados').innerText = n;
             document.getElementById('kpi-puestos-count').innerText = `${setPuestos.size} puestos activos`;
-            document.getElementById('kpi-horas').innerHTML = `${Number(totalHrs.toFixed(2))} <span class="text-xs text-asr-grayLight font-normal">hrs</span>`;
+            document.getElementById('kpi-horas').innerHTML = `${formatearMoneda(totalHrs)} <span class="text-xs text-asr-grayLight font-normal">hrs</span>`;
             document.getElementById('kpi-porcentaje').innerText = `Incidencia: ${porcentaje}% (${empConExtra} emp)`;
             document.getElementById('kpi-monto-extra').innerText = "$" + formatearMoneda(totalMontoExtra);
             document.getElementById('kpi-compensacion').innerText = "$" + formatearMoneda(totalCompensaciones);
@@ -795,9 +967,9 @@
                 else if (t <= 10) bajo++;
                 else alto++;
 
-                sumaExtraDinero += e.valorMontoExtraTotal;
-                sumaCompDinero += e.valorCompensacion;
-                sumaBrutoTotal += e.valorBruto;
+                sumaExtraDinero = Number((sumaExtraDinero + e.valorMontoExtraTotal).toFixed(2));
+                sumaCompDinero = Number((sumaCompDinero + e.valorCompensacion).toFixed(2));
+                sumaBrutoTotal = Number((sumaBrutoTotal + e.valorBruto).toFixed(2));
             });
 
             const sueldoYOrdinario = Math.max(0, Number((sumaBrutoTotal - sumaExtraDinero - sumaCompDinero).toFixed(2)));
@@ -849,6 +1021,10 @@
             });
         }
 
+        function escaparCsv(val) {
+            return `"${String(val ?? "").replace(/"/g, '""')}"`;
+        }
+
         function exportarCSV() {
             if(datosEnPantalla.length === 0) return;
 
@@ -859,39 +1035,55 @@
                 nombreArchivo = "Reporte_Fatigas_Horas_Extra.csv";
                 csvContent += "No. Emp,Nombre,Departamento,Puesto,Dias Trabajados,Hrs Extra Dobles,Monto Hrs Dobles,Hrs Extra Triples,Monto Hrs Triples,Total Hrs Extra,Total Monto Extra,Neto Pagado\n";
                 datosEnPantalla.forEach(e => {
-                    const fmtMontoTotalExtra = e.valorMontoExtraTotal.toFixed(2);
-                    csvContent += `"${e.noTrab}","${e.nombre}","${e.depto}","${e.puesto}","${e.diasTrab}","${e.horasDobles}","${e.montoDobles}","${e.horasTriples}","${e.montoTriples}","${e.valorTotalHrsExtra}","${fmtMontoTotalExtra}","${e.neto}"\n`;
+                    const fmtTotalHrsExtra = Number(e.valorTotalHrsExtra.toFixed(2)).toFixed(2);
+                    const fmtMontoTotalExtra = Number(e.valorMontoExtraTotal.toFixed(2)).toFixed(2);
+                    csvContent += [
+                        e.noTrab,
+                        e.nombre,
+                        e.depto,
+                        e.puesto,
+                        e.diasTrab,
+                        e.horasDobles,
+                        e.montoDobles,
+                        e.horasTriples,
+                        e.montoTriples,
+                        fmtTotalHrsExtra,
+                        fmtMontoTotalExtra,
+                        e.neto
+                    ].map(escaparCsv).join(",") + "\n";
                 });
             } else if (filtroActual === 'compensacion') {
                 nombreArchivo = "Reporte_Compensaciones.csv";
-                const encComp = columnasCompensacion.map(c => `"${c}"`).join(",");
+                const encComp = columnasCompensacion.map(escaparCsv).join(",");
                 csvContent += "No. Emp,Nombre,Departamento,Puesto,Dias Trabajados" + (encComp ? "," + encComp : "") + ",Total Compensaciones,Total Bruto,Neto Pagado\n";
                 datosEnPantalla.forEach(e => {
                     const valsComp = columnasCompensacion.map(col => {
                         const val = (e.percepciones && e.percepciones[col]) ? e.percepciones[col] : "0.00";
-                        return `"${val}"`;
+                        return escaparCsv(val);
                     }).join(",");
-                    const fmtTotalComp = e.valorCompensacion.toFixed(2);
-                    csvContent += `"${e.noTrab}","${e.nombre}","${e.depto}","${e.puesto}","${e.diasTrab}"${valsComp ? "," + valsComp : ""},"${fmtTotalComp}","${e.bruto}","${e.neto}"\n`;
+                    const fmtTotalComp = Number(e.valorCompensacion.toFixed(2)).toFixed(2);
+                    csvContent += [e.noTrab, e.nombre, e.depto, e.puesto, e.diasTrab].map(escaparCsv).join(",") + (valsComp ? "," + valsComp : "") + "," + [fmtTotalComp, e.bruto, e.neto].map(escaparCsv).join(",") + "\n";
                 });
             } else {
-                const encabezadosPerc = columnasPercepciones.map(c => `"${c}"`).join(",");
+                const encabezadosPerc = columnasPercepciones.map(escaparCsv).join(",");
                 csvContent += "No. Emp,Nombre,Departamento,Puesto,Dias Trabajados,Faltas,Hrs Extra Dobles,Hrs Extra Triples" + (encabezadosPerc ? "," + encabezadosPerc : "") + ",Total Bruto,Total Deducciones,Neto Pagado\n";
                 datosEnPantalla.forEach(e => {
                     const valoresPercCsv = columnasPercepciones.map(col => {
                         const val = (e.percepciones && e.percepciones[col]) ? e.percepciones[col] : "0.00";
-                        return `"${val}"`;
+                        return escaparCsv(val);
                     }).join(",");
-                    csvContent += `"${e.noTrab}","${e.nombre}","${e.depto}","${e.puesto}","${e.diasTrab}","${e.faltas}","${e.horasDobles}","${e.horasTriples}"${valoresPercCsv ? "," + valoresPercCsv : ""},"${e.bruto}","${e.deducciones}","${e.neto}"\n`;
+                    csvContent += [e.noTrab, e.nombre, e.depto, e.puesto, e.diasTrab, e.faltas, e.horasDobles, e.horasTriples].map(escaparCsv).join(",") + (valoresPercCsv ? "," + valoresPercCsv : "") + "," + [e.bruto, e.deducciones, e.neto].map(escaparCsv).join(",") + "\n";
                 });
             }
 
+            const url = URL.createObjectURL(new Blob([csvContent], { type: 'text/csv;charset=utf-8;' }));
             const link = document.createElement("a");
-            link.href = URL.createObjectURL(new Blob([csvContent], { type: 'text/csv;charset=utf-8;' }));
+            link.href = url;
             link.download = nombreArchivo;
             document.body.appendChild(link);
             link.click();
             document.body.removeChild(link);
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
         }
     </script>
 </body>
